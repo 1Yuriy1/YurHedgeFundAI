@@ -19,6 +19,7 @@ from hedge_fund.paper.ledger import Ledger
 from hedge_fund.paper.tick import NothingDue, assessment_dates, next_session, tick
 from hedge_fund.signals import ALPHA_MODEL_REGISTRY
 
+from fund.config import require_running
 from . import report
 from .claude import MODEL, ClaudeLogin
 from .sec_data import SecData
@@ -69,6 +70,7 @@ def advance(folder, data, llm, cache, now=None):
             data.load_facts(deployed.universe)
             ask_first(fund, deployed.universe, days, data)
         try:
+            require_running()
             tick(folder, data, build_fund=lambda spec: staff(spec, llm, cache), now=now)
         except NothingDue:
             return count
@@ -76,6 +78,7 @@ def advance(folder, data, llm, cache, now=None):
 
 
 def main():
+    require_running()
     load_dotenv(ROOT / ".env")
     if "@" not in os.getenv("EDGAR_IDENTITY", "") or "example.com" in os.environ["EDGAR_IDENTITY"]:
         sys.exit("Investors fund not run: put your name and email in .env first (see .env.example). The SEC requires this.")

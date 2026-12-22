@@ -25,6 +25,7 @@ def prices(tickers, start):
     raw = {f: d[f] for f in FIELDS}
     ratio = d["Adj Close"] / d["Close"]
     adjusted = {f: d[f] * ratio for f in FIELDS}
+    raw["DollarVolume"] = d["Close"] * d["Volume"]
     return raw, adjusted, d["Dividends"].fillna(0), d["Stock Splits"].fillna(0)
 
 

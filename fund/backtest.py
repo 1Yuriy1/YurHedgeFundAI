@@ -12,6 +12,7 @@ import pandas as pd
 from . import config as c
 from . import data, desks
 from .book import Book
+from .allocation import walk_forward
 from .ladder import aggregate
 
 START = "2004-01-01"
@@ -62,6 +63,7 @@ def main():
     _, adjusted, _, _ = data.prices(tickers, START)
     macro_rows = desks.macro_table(data.fred("2002-01-01"))
     print(f"ETF simulation with next-open fills and {c.COST:.3%} cost per side. SPY uses adjusted closes.")
+    sleeves = {}
     for label, options in (
         ("Full rules", {}),
         ("Without the price-trend timing rule", {"timing": False}),
@@ -72,6 +74,8 @@ def main():
         curve = pd.Series(dict(book.curve))
         curve.index = pd.to_datetime(curve.index)
         spy = adjusted["Close"]["SPY"].reindex(curve.index)
+        if not options or options.get("dual_trend"):
+            sleeves[label] = curve
         half = len(curve) // 2
         print(f"\n{label}: {curve.index[0].date()} to {curve.index[-1].date()}, {len(book.trades)} finished trades, "
               f"{sum(t['profit'] > 0 for t in book.trades)} winners, new buys halted at the end: {book.halted}")
@@ -79,6 +83,14 @@ def main():
             for who, v in (("Fund", curve.iloc[part]), ("Hold SPY", spy.iloc[part])):
                 year, drop, sharpe = summary(v)
                 print(f"  {name:<13}{who:<9} per year {year:>+6.1%}   worst drop {drop:>6.1%}   return per unit of risk {sharpe:.2f}")
+
+    nav = pd.DataFrame(sleeves).dropna()
+    fixed, adaptive = walk_forward(nav, False), walk_forward(nav, True)
+    print(f"\nWalk-forward allocation proxy {fixed.index[0].date()} to {fixed.index[-1].date()}. "
+          "Full vs dual-trend ETF sleeves, daily rebalancing with costs. Excludes AI and Managed entry controls.")
+    for label, series in (("Adaptive", adaptive), ("Fixed 50/50", fixed), ("Hold SPY", spy.loc[fixed.index])):
+        year, drop, ratio = summary(series)
+        print(f"{label}: annualized {year:+.3%}, drawdown {drop:.2%}, return per unit of risk {ratio:.2f}")
 
 
 if __name__ == "__main__":

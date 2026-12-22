@@ -37,7 +37,7 @@ with TemporaryDirectory() as directory, patch.object(managed, "Ledger") as ledge
         record = SimpleNamespace(decision=decision, session=day, nav=100000, benchmark_close=100)
         ledger.return_value.records.return_value = [record]
         with patch.object(managed, "load", return_value=(rules, [], day)), patch.object(managed, "decided_on", return_value=day), \
-                patch.object(managed.data, "prices", return_value=(bars, bars, frame * 0, frame * 0)):
+                patch.object(managed.data, "prices", return_value=({**bars, "DollarVolume": frame * 1e6}, bars, frame * 0, frame * 0)):
             managed.main()
             saved = managed.STATE.read_bytes()
             managed.main()

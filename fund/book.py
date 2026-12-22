@@ -3,7 +3,7 @@ import math
 from dataclasses import asdict, dataclass, field
 
 from . import config as c
-from .risk import approved_amount
+from .risk import approved_amount, entry_room
 
 
 @dataclass
@@ -16,6 +16,7 @@ class Book:
     peak: float = c.START_CASH
     halted: bool = False
     red_flags: list = field(default_factory=list)
+    events: list = field(default_factory=list)
 
     def equity(self, closes):
         return self.cash + sum(p["shares"] * closes[t] for t, p in self.positions.items())
@@ -36,6 +37,7 @@ class Book:
         p = self.positions.pop(ticker)
         proceeds = p["shares"] * price * (1 - c.COST)
         self.cash += proceeds
+        self.events.append([date, ticker, "sold", proceeds, reason])
         paid = p["shares"] * p["entry"] * (1 + c.COST)
         self.trades.append({**p, "ticker": ticker, "exit": price, "closed": date, "reason": reason,
                             "profit": proceeds + p["dividends"] - paid, "return": (proceeds + p["dividends"]) / paid - 1})
@@ -51,6 +53,7 @@ class Book:
             if ticker not in bars or not math.isfinite(bars[ticker][0]) or bars[ticker][0] <= 0:
                 if order["side"] == "sell":
                     waiting.append(order)  # still want out; try again tomorrow
+                self.events.append([date, ticker, "waiting" if order["side"] == "sell" else "expired", 0, "missing open"])
                 continue
             price = bars[ticker][0]
             if order["side"] == "sell":
@@ -59,10 +62,15 @@ class Book:
             elif ticker not in self.positions:
                 money = approved_amount(self, bars, order)
                 if money > 1:
+                    self.events.append([date, ticker, "bought", money, order["why"]])
                     self.cash -= money * (1 + c.COST)
                     self.positions[ticker] = {
                         "shares": money / price, "entry": price, "stop": price * (1 - order["stop_pct"]),
                         "opened": date, "why": order["why"], "dividends": 0.0, "last": price}
+                    if "investor_share" in order:
+                        self.positions[ticker]["investor_share"] = order["investor_share"]
+                else:
+                    self.events.append([date, ticker, "blocked", 0, "opening risk, missing mark or cash"])
         self.orders = waiting
         for ticker in list(self.positions):
             if ticker in bars and bars[ticker][2] <= self.positions[ticker]["stop"]:
@@ -78,7 +86,7 @@ class Book:
             self.halted = True
         return value
 
-    def plan(self, scores, atr, tiebreak, correlation, rising, after, *, targets=None):
+    def plan(self, scores, atr, tiebreak, correlation, rising, after, *, targets=None, volume=None):
         """Queue orders for the first session after `after`. Returns why any wanted buy was refused.
 
         rising: tickers whose price trend is up. The technical desk decides timing, so nothing else is bought.
@@ -113,7 +121,10 @@ class Book:
             else:
                 size = min(c.MAX_POSITION, c.RISK_PER_TRADE / stop_pct)
                 if targets is not None:
-                    size = min(size, targets[ticker])
+                    size = min(size, targets[ticker], entry_room(self, ticker, value, volume))
+                    if size * value <= 1:
+                        refused[ticker] = "sector limit or insufficient dollar volume"
+                        continue
                 if risk + size * stop_pct > c.MAX_OPEN_RISK + 1e-9:
                     refused[ticker] = f"total open risk would pass {c.MAX_OPEN_RISK:.0%}"
                 elif size * value > room + 1e-6:

@@ -58,6 +58,7 @@ def catch_up(book, raw, dividends, splits, last_day):
 
 
 def main():
+    c.require_running()
     args, decided = sys.argv[1:], decided_on()
     book, calls, last_day = load()
     if "resume" in args:
@@ -114,6 +115,7 @@ def main():
                         {t: float(f["half"][t].iloc[-1]) for t in live}, lambda a, b: recent.at[a, b],
                         {s.ticker for s in signals if s.agent == "technical" and s.signal == "bullish"}, decided)
     grade.record(calls, decided, signals)
+    c.require_running()
     save(book, calls, today)
     path = report.write(today, book, scores, signals, refused, odds, gaps, calls, weights, adjusted["Close"]["SPY"], book.trades[finished:])
     print(f"Done for {today}. Account ${book.curve[-1][1] if book.curve else book.cash:,.0f}, "

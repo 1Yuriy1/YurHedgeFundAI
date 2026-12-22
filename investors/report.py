@@ -102,6 +102,6 @@ def write_comparison(root, records, spy):
         "# Which fund is better?", "", compare(root, records, spy), "",
         "- [[Dashboard|Rules fund]]: price trend, economy, company numbers and news, combined by fixed rules. 28 funds and stocks.",
         "- [[Investors]]: AI agents in the style of Graham, Buffett, Munger, Lynch and Druckenmiller, reading SEC filings. 12 stocks.", "",
-        "- [[Managed]] combines equal shares of the two strategies at entry, subject to risk limits.", "",
+        "- [[Managed]] blends the two strategies at entry using matched performance, subject to risk limits.", "",
         "All are paper only and count dividends. The investors fund records each day on the following evening.",
         "Give it at least 6 months before trusting the difference."]) + "\n")

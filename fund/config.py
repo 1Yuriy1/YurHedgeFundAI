@@ -32,3 +32,29 @@ MIN_GRADES = 30          # calls needed before a desk's track record changes its
 
 FRED = {"vix": "VIXCLS", "credit": "BAA10Y", "curve": "T10Y2Y"}
 NEWS_MODEL = "claude-sonnet-5-6"
+
+ALLOCATION_WINDOW = 63
+MAX_TILT = 0.15
+MAX_SHIFT = 0.05
+REVIEW_WEEKDAY = 4  # Friday
+
+
+def require_running():
+    if (ROOT / "data/fund/PAUSED").exists():
+        raise SystemExit("Paper processing paused. Review data/fund/PAUSED before restarting.")
+
+
+SECTORS = {
+    "Technology": ("AAPL", "MSFT", "NVDA", "AVGO", "INTC", "XLK"),
+    "Communication": ("GOOGL", "META"),
+    "Discretionary": ("AMZN", "XLY"),
+    "Financials": ("JPM", "XLF"),
+    "Health": ("LLY", "XLV"),
+    "Energy": ("XOM", "XLE"),
+    "Staples": ("COST", "XLP"),
+    "Industrials": ("XLI",),
+    "Utilities": ("XLU",),
+}
+SECTOR = {ticker: sector for sector, tickers in SECTORS.items() for ticker in tickers}
+MAX_DIRECT_SECTOR = .30
+MAX_VOLUME_SHARE = .01

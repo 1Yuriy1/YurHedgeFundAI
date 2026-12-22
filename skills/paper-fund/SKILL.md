@@ -12,3 +12,7 @@ For a brief, read `notes/Fund/Compare.md`, `Dashboard.md`, `Investors.md`, `Mana
 Report the session date for each account, performance versus SPY for the same period, cash, positions, proposed orders, refusals and halts. Distinguish pending decisions from fills. Identify overlapping exposure and the strongest disagreement. Give a counterargument and what would invalidate the thesis. Cite the dated reports and underlying links. Leave missing values unknown and avoid ranking accounts with unequal periods or too little history.
 
 For additional evidence run `uv run --locked -m research.tools stock MSFT`, `uv run --locked -m research.tools macro` or `uv run --locked -m research.tools portfolio managed`. Substitute the requested ticker or account. Use `uv run --locked -m fund.backtest` only for the ETF technical and macro rules. Keep all recommendations advisory.
+
+For stress tests, allocation or analyst reviews, read `notes/Fund/Risk.md` and `notes/Fund/Scorecard.md`. The local dashboard is `notes/Fund/Portfolio.html`. Keep the files private. Label proposals, actual holdings, missing periods, simulated losses and ungraded calls separately. Sector totals exclude broad ETF constituents. Attribute Managed profit using recorded entry shares only. Treat the ETF walk-forward comparison as a proxy. Do not claim the AI accounts were backtested.
+
+The weekday job includes a full committee review on Friday sessions. For its conclusion read the dated committee note. Never remove the global pause or rerun a meeting without a request.
