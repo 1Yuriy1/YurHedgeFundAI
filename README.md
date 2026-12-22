@@ -1,35 +1,36 @@
-# YurHedgeFundAI
+# Maus paper fund
 
-A research-first, multi-agent hedge fund intelligence platform. Specialist analyst agents (Macro & Rates, SEC Filings, Fundamentals) research a fixed universe of tickers, an 'opinion ladder' of tiered expertise aggregates their views into a score, and a Portfolio Manager agent publishes a daily, evidence-backed markdown brief.
+Run three local paper accounts and ask MausBot to explain the decisions. There is no brokerage execution path.
 
-**Paper-trading only. This system produces research, never trades.**
+| Account | Decision | Simulated fill |
+| --- | --- | --- |
+| Rules | Daily technical, macro, financial, SEC and news signals using the [YurHedgeFundAI scoring ladder](https://github.com/1Yuriy1/YurHedgeFundAI/blob/25767b5/core/scoring.py) | Next eligible open |
+| Investors | Five Claude investor personas across value and growth using the aiHF ledger | Next session's close after a decision |
+| Managed | Equal blend of Rules planned holdings and the latest Investors target weights | Next eligible open |
 
-## Principles
-- **Evidence or it doesn't exist.** Every signal must cite at least one URL-backed source; the schema rejects signals without evidence.
-- **The opinion ladder decides.** Tiers 1–7 weight agents by expertise; a Tier 3 red flag (restatement, fraud language, going concern) overrides the score to maximum bearish.
-- **Free data first.** FRED, SEC EDGAR, and GDELT work with no paid keys. Financial Modeling Prep (250 req/day free) is optional, behind a config flag.
+Managed is a separate experiment. It combines duplicate names, leaves unused allocations in cash, vetoes SEC red flags identified by Rules, requires an upward trend for entry and applies position, correlation and stop-risk limits. The blend sizes new entries. Existing positions drift until a stop or a zero target. It does not continuously rebalance. Both sources must run successfully for the daily script to advance Managed. A paused run can catch up skipped sessions later.
 
-## Status
-Under construction — Phases 1–2. See docs/build-spec-summary.md for the approved scope. Roadmap: scaffold/CI (in progress) → Signal schema + ladder scorer → FRED/EDGAR/GDELT/FMP connectors → three analyst agents → PM daily brief.
+## Run locally
 
-## Architecture
-universe (config) -> Macro·T2 (FRED), SEC Filings·T3 (EDGAR), Fundamentals·T4 (FMP) in parallel -> validate (Pydantic) -> opinion-ladder score (core/scoring.py) -> PM brief .md (Opus).
+Use Python 3.12, uv and the Claude CLI with an active login. The CLI receives news and financial data for analysis. The investor engine can make many model calls on first use.
 
-Orchestration: LangGraph (deterministic daily pipeline). Models: Opus 5 (PM), Sonnet 5 (analysts) — model IDs in config, never hardcoded. Storage: Postgres + pgvector (signals, scores, raw payloads), Redis (cache, rate limiting).
+1. Run `uv sync --locked` and `scripts/check.sh`. Checks use synthetic data, including deliberate model outages.
+2. If missing, copy `.env.example` to `.env` and set your EDGAR identity. Never share this file.
+3. Run `scripts/fund_daily.sh` from this checkout. Inspect `notes/Fund/Compare.md` and each account's report. Investors records completed sessions on a delay. On a fresh install Managed waits for the first investor decision.
+4. On macOS use `scripts/fund_schedule.sh status` to check the weekday 6:30 pm local job. Use `on` once to install it or `off` to remove it. Keep the checkout in place. Logs go to `data/fund/run.log`. Use one scheduler and avoid concurrent runs.
 
-## Quickstart
-cp .env.example .env   # add ANTHROPIC_API_KEY, FRED_API_KEY (optional: FMP_API_KEY)
-docker compose up -d   # Postgres+pgvector, Redis
-pip install -e '.[dev]'
-pytest                 # full suite runs offline — fixtures + stub LLM, no keys needed
-python -m pipelines.premarket   # run one daily cycle (requires API keys)
+## Use with OpenMausBot
 
-## Docs
-- docs/research-notes.md — cited external facts: model pricing, EDGAR/FRED/GDELT endpoints and rate limits, provider free tiers
-- docs/build-spec-summary.md — Phases 1–2 scope, acceptance criteria, CI design
+Import and enable [paper-fund](skills/paper-fund/SKILL.md) for a local bot with access to the checkout. The skill expects `~/Developer/StockTrading` by default. Tell the bot if you use another path.
 
-## Source of truth
-'YurHedgeFundAI — Master Plan.pdf' (27 agents, opinion ladder, gates, roadmap) plus the Build Spec Blueprint. The scoring rules in core/scoring.py implement the plan's code exactly: TIERS, WEIGHTS, CAP_CONFIDENCE=0.7, DAMPEN=0.25, red-flag override, no-flip past the leader.
+Try “Give me the paper fund brief. Where do the strategies disagree and what would invalidate the largest idea?” or “Refresh the paper accounts and show me blocked entries.”
 
----
-*Built with [Obvious](https://app.obvious.ai). Human author: Yuriy Deyneka.*
+The bot synthesizes the reports. Python owns sizing, accounting and execution. Keep `data/`, `notes/` and `.env` private and backed up separately. The deployed investor mandate lives in the local ledger folder. Editing the template does not change an existing account.
+
+## Research
+
+- `uv run --locked -m research.tools stock MSFT` gathers evidence.
+- `uv run --locked -m research.tools portfolio managed` estimates historical exposure at current weights once invested.
+- `uv run --locked -m fund.backtest` compares ETF technical and macro variants with SPY. It excludes stock picking, news and the AI investors.
+
+Opening risk checks use available opening prices and modeled entry costs. Gaps, missing data and changes after entry can exceed planned losses. Returns from different windows are not comparable. There is no live feed, institutional reconciliation or evidence of profitability here.

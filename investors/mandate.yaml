@@ -1,0 +1,21 @@
+# The investor-agents fund, in ai-hedge-fund's own format. Copied into data/investors when the fund starts;
+# later edits here do nothing until that folder is removed, so the rules can't drift mid-test.
+schema_version: 2
+name: investors
+strategies:
+  - name: deep-value          # Graham leads, Buffett and Munger keep quality in the mix
+    weight: 0.6
+    blend: {mode: long_only}
+    models: [{name: graham, weight: 2.0}, {name: buffett}, {name: munger}]
+  - name: growth              # looking for businesses that are speeding up
+    weight: 0.4
+    blend: {mode: long_only}
+    models: [{name: lynch}, {name: druckenmiller}]
+risk:
+  max_position_pct: 0.20
+  max_gross_exposure: 1.0
+  halve_drawdown_pct: 0.10
+  max_drawdown_pct: 0.20
+capital: 100000
+rebalance: weekly
+benchmark: SPY
