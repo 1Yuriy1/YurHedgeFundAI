@@ -34,3 +34,14 @@ The bot synthesizes the reports. Python owns sizing, accounting and execution. K
 - `uv run --locked -m fund.backtest` compares ETF technical and macro variants with SPY. It excludes stock picking, news and the AI investors.
 
 Opening risk checks use available opening prices and modeled entry costs. Gaps, missing data and changes after entry can exceed planned losses. Returns from different windows are not comparable. There is no live feed, institutional reconciliation or evidence of profitability here.
+
+## Investment committee
+
+Enable [fund-committee](skills/fund-committee/SKILL.md) in OpenMausBot alongside paper-fund. Ask “Convene the investment committee” or “Have the risk analyst challenge the managed account.” Run the daily paper accounts first.
+
+- `uv run --locked -m fund.committee` requests 13 separate tool-free Claude reviews. It sends account summaries, proposed paper orders, limits and relevant research to the configured Claude login. A successful review writes `notes/Fund/Committee-YYYY-MM-DD.md` for the Rules session. Repeating the full review replaces that session's report.
+- `uv run --locked -m fund.committee events` runs one role without peer input and prints the result. Use `--help` for all keys.
+
+The quant, fundamental, technical, macro, sentiment, event-driven, short-selling, performance and research science roles review evidence independently. The portfolio manager sees their work. Risk and compliance separately challenge the proposal before the CIO responds. A failed review withholds the committee conclusion.
+
+Reviews run on demand and consume model usage. The macro analyst fetches economic readings. Events scans the configured stocks for earnings dates, headlines and corporate filings. The scientist runs the implemented ETF variants, including a daily dual-trend entry filter. New hypotheses require a separate test before any claim of performance. The workflow never executes model-generated code or trades, takes short positions, changes account rules or certifies compliance.

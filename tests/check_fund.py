@@ -84,6 +84,13 @@ adjusted["Low"] = np.minimum(adjusted["Open"], close) * 0.996
 macro = desks.macro_table(pd.DataFrame({"vix": 15 + rng.normal(0, 6, 1000), "credit": 2 + rng.normal(0, 0.3, 1000),
                                         "curve": rng.normal(0.3, 0.5, 1000)}, pd.bdate_range("2014-01-01", periods=1000)))
 whole = simulate(adjusted, macro, names)
+dual = simulate(adjusted, macro, names, dual_trend=True)
+assert dual.trades
+for trade in dual.trades + [dict(p, ticker=t) for t, p in dual.positions.items()]:
+    prior = close.loc[:trade["opened"]].iloc[:-1]
+    t = trade["ticker"]
+    assert prior[t].iloc[-1] > prior[t].tail(200).mean()
+    assert prior[t].iloc[-1] / prior[t].iloc[-127] > prior.SPY.iloc[-1] / prior.SPY.iloc[-127]
 changed = {k: v.copy() for k, v in adjusted.items()}
 for v in changed.values():
     v.iloc[550:] *= 2

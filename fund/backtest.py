@@ -17,7 +17,7 @@ from .ladder import aggregate
 START = "2004-01-01"
 
 
-def simulate(adjusted, macro_rows, tickers, use_macro=True, timing=True):
+def simulate(adjusted, macro_rows, tickers, use_macro=True, timing=True, dual_trend=False):
     f = desks.features(adjusted["Close"], adjusted["High"], adjusted["Low"])
     days = adjusted["Close"].index
     macro_rows = macro_rows.reindex(days, method="ffill", limit=5)
@@ -35,7 +35,8 @@ def simulate(adjusted, macro_rows, tickers, use_macro=True, timing=True):
         for t, j in position.items():
             s = desks.technical(t, columns["trend"][i][j], columns["year"][i][j], columns["relative"][i][j])
             if s:
-                if s.signal == "bullish" or not timing:
+                eligible = not dual_trend or (columns["trend"][i][j] > 0 and columns["relative"][i][j] > 0)
+                if eligible and (s.signal == "bullish" or not timing):
                     rising.add(t)
                 scores[t] = aggregate([s] + ([market] if market and c.UNIVERSE[t] == "equity" else []))
 
@@ -60,9 +61,14 @@ def main():
     tickers = list(c.FUNDS)
     _, adjusted, _, _ = data.prices(tickers, START)
     macro_rows = desks.macro_table(data.fred("2002-01-01"))
-    for label, use_macro, timing in (("Full rules", True, True), ("Without the price-trend timing rule", True, False),
-                                     ("Without the macro desk", False, True)):
-        book = simulate(adjusted, macro_rows, tickers, use_macro, timing)
+    print(f"ETF simulation with next-open fills and {c.COST:.3%} cost per side. SPY uses adjusted closes.")
+    for label, options in (
+        ("Full rules", {}),
+        ("Without the price-trend timing rule", {"timing": False}),
+        ("Without the macro desk", {"use_macro": False}),
+        ("Daily dual-trend entry filter (above 200-day average and ahead of SPY over 126 sessions)", {"dual_trend": True}),
+    ):
+        book = simulate(adjusted, macro_rows, tickers, **options)
         curve = pd.Series(dict(book.curve))
         curve.index = pd.to_datetime(curve.index)
         spy = adjusted["Close"]["SPY"].reindex(curve.index)
