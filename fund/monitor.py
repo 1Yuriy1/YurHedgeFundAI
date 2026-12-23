@@ -172,8 +172,8 @@ def main():
         groups.append(concentration(label, targets, close))
     for t in sorted(invested.keys() | targets.keys()):
         holdings.append(["Investors", t, c.UNIVERSE[t], f"{invested.get(t,0):.2%}", f"{targets.get(t,0):.2%}"])
-    for t, reason in state["refused"].items():
-        orders.append(["Managed", t, "blocked", "—", day, reason])
+    for t, refusal in state["refused"].items():
+        orders.append(["Managed", t, "blocked", "—", day, refusal])
     pnl = attribution(managed)
     allocation = [[title, f"{mix[key]:.1%}", f"${pnl.get(title,0):+,.2f}"] for key, title in (("rules","Rules"),("investors","Investors"))]
     if "Earlier entries" in pnl:

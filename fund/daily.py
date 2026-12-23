@@ -21,6 +21,8 @@ def main():
         failures = [m for m in ("fund.run", "investors.run") if run(m)]
         if failures:
             sys.exit(f"Managed and committee paused. Failed sources: {', '.join(failures)}")
+        if run("fund.discovery"):
+            print("Discovery unavailable. Continuing paper accounts.", file=sys.stderr)
         if run("fund.managed") or run("fund.monitor") or run("fund.committee", "--scheduled"):
             sys.exit("Paper review incomplete. Check the run log.")
 

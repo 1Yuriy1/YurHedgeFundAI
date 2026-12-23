@@ -75,6 +75,9 @@ def evidence():
         reports[name] = path.read_text().partition("\n## Why\n")[0] if path.exists() else "Missing report"
     if reports[day] == "Missing report":
         raise ValueError("Missing dated rules brief")
+    discovery = c.BRIEFS / "Discovery.md"
+    brief = discovery.read_text() if discovery.exists() else ""
+    reports["Discovery"] = brief if brief.startswith(f"# US discovery for {day}\n") else "No matching discovery scan"
     reports["Simulation"] = f"Rules and Managed cost {c.COST:.3%} per side. ETF backtest uses the same cost. Yahoo prices and FRED macro inputs."
     reports["Rules and Managed entry limits"] = {
         key: getattr(c, key) for key in ("MAX_POSITION", "MAX_OPEN_RISK", "RISK_PER_TRADE", "MAX_CORRELATION", "HALT_DRAWDOWN")

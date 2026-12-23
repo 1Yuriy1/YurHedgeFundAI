@@ -70,11 +70,11 @@ with TemporaryDirectory() as tmp:
     assert scorecard.track(records, close) == calls
     with patch.object(daily.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run:
         daily.main()
-        assert [x.args[0][2] for x in run.call_args_list] == ["fund.run","investors.run","fund.managed","fund.monitor","fund.committee"]
+        assert [x.args[0][2] for x in run.call_args_list] == ["fund.run","investors.run","fund.discovery","fund.managed","fund.monitor","fund.committee"]
         (c.STATE.parent / "PAUSED").touch()
         try:
             daily.main()
             raise AssertionError("ran despite global pause")
         except SystemExit:
-            assert run.call_count == 5
+            assert run.call_count == 6
 print("all monitoring checks passed")

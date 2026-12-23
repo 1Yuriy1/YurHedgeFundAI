@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="875" viewBox="0 0 1120 875" role="img" aria-labelledby="title desc">
+<title id="title">Pisano Capital investment team</title>
+<desc id="desc">Twelve proposed specialists would supply research to nine existing analysts. A portfolio manager proposes, risk and compliance challenge, and the CIO advises. Separate code enforces paper account limits.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#053f40;font-size:18px}.label{font-size:15px;font-weight:bold;letter-spacing:2px}.head{font-size:21px;font-weight:bold}.gold{fill:#845322}.light{fill:#fffaf4}</style>
+<rect width="1120" height="875" rx="22" fill="#fbf8f2"/>
+<text x="38" y="54" style="font: bold 33px Georgia,serif">From an early signal to a portfolio review</text>
+<text class="label gold" x="38" y="110">PROPOSED  /  12 FUTURE RESEARCH ROLES</text>
+<text class="label" x="38" y="361">WORKING  /  9 RESEARCH ROLES</text>
+<text class="label" x="38" y="605">WORKING  /  4 COMMITTEE ROLES</text>
+<path d="M560 285v37m-7-8 7 8 7-8" stroke="#996330" fill="none" stroke-width="3" stroke-dasharray="5 3"/>
+<path d="M560 532v35m-7-8 7 8 7-8" stroke="#085554" fill="none" stroke-width="3"/>
+<g transform="translate(38 130)">
+<rect width="252" height="155" rx="12" fill="#faedd6"/>
+<text class="head gold" x="19" y="34">Spot change</text>
+<text x="19" y="68">Futurist</text>
+<text x="19" y="97">Emerging Technology</text>
+<text x="19" y="126">Patent Analyst</text>
+</g>
+<g transform="translate(302 130)">
+<rect width="252" height="155" rx="12" fill="#faedd6"/>
+<text class="head gold" x="19" y="34">Track spending</text>
+<text x="19" y="68">Government Spending</text>
+<text x="19" y="97">Regulatory Analyst</text>
+<text x="19" y="126">Consumer Behavior</text>
+</g>
+<g transform="translate(566 130)">
+<rect width="252" height="155" rx="12" fill="#faedd6"/>
+<text class="head gold" x="19" y="34">Map suppliers</text>
+<text x="19" y="68">Supply Chain Analyst</text>
+<text x="19" y="97">Bottleneck Analyst</text>
+<text x="19" y="126">Disruption Analyst</text>
+</g>
+<g transform="translate(830 130)">
+<rect width="252" height="155" rx="12" fill="#faedd6"/>
+<text class="head gold" x="19" y="34">Test the thesis</text>
+<text x="19" y="68">Contrarian Analyst</text>
+<text x="19" y="97">Market Expectations</text>
+<text x="19" y="126">Thesis Tracker</text>
+</g>
+<g transform="translate(38 380)">
+<rect width="340" height="152" rx="12" fill="#dfefea"/>
+<text class="head" x="19" y="34">Markets</text>
+<text x="19" y="68">Quantitative Analyst</text>
+<text x="19" y="97">Technical Analyst</text>
+<text x="19" y="126">Macro Analyst</text>
+</g>
+<g transform="translate(390 380)">
+<rect width="340" height="152" rx="12" fill="#dfefea"/>
+<text class="head" x="19" y="34">Companies and catalysts</text>
+<text x="19" y="68">Fundamental Analyst</text>
+<text x="19" y="97">Sentiment Analyst</text>
+<text x="19" y="126">Event-Driven Analyst</text>
+</g>
+<g transform="translate(742 380)">
+<rect width="340" height="152" rx="12" fill="#dfefea"/>
+<text class="head" x="19" y="34">Challenge and evaluate</text>
+<text x="19" y="68">Short-Selling Analyst</text>
+<text x="19" y="97">Performance Analyst</text>
+<text x="19" y="126">Research Scientist</text>
+</g>
+<g transform="translate(38 625)">
+<rect width="316" height="122" rx="12" fill="#dfefea"/>
+<text class="head" x="19" y="34">Portfolio Manager</text>
+<text x="19" y="68">Proposes sizes and</text>
+<text x="19" y="97">rebalancing.</text>
+</g>
+<g transform="translate(402 625)">
+<rect width="316" height="122" rx="12" fill="#dfefea"/>
+<text class="head" x="19" y="34">Risk and compliance</text>
+<text x="19" y="68">Risk Analyst and Compliance</text>
+<text x="19" y="97">Assistant challenge the plan.</text>
+</g>
+<g transform="translate(766 625)">
+<rect width="316" height="122" rx="12" fill="#dfefea"/>
+<text class="head" x="19" y="34">Chief Investment Officer</text>
+<text x="19" y="68">Reviews objections and</text>
+<text x="19" y="97">advises or abstains.</text>
+</g>
+<path d="M361 686h32m-8-8 8 8-8 8m340-8h32m-8-8 8 8-8 8" stroke="#085554" fill="none" stroke-width="3"/>
+<rect x="38" y="773" width="1044" height="74" rx="12" fill="#003e40"/>
+<text class="light head" x="60" y="804">Paper accounts run separately</text>
+<text class="light" x="60" y="830">Code checks limits, simulates fills and records results. Committee opinions cannot authorize orders.</text>
+</svg>
